@@ -2,4 +2,5 @@
 
 Samples how to do various stuff with grid.
 
-- [Basic usage](basic.md)
+- [Basic simple usage](basic.md)
+- [Basic simple usage sync](basic.md)
