@@ -33,7 +33,7 @@ import {GridOptions, AsyncDataLoaderOptions, SimpleOrdering, BasicPagingOptions,
 import {DataService, Address} from '../services/api/sample';
 
 /**
- * Basic grid sample with options loaded using async data loader from REST service, basic paging configuration, displaying simple values of columns
+ * Basic grid sample with data loaded using async data loader from REST service, basic paging configuration, displaying simple values of columns
  */
 @Component(
 {
@@ -59,6 +59,7 @@ export class BasicComponent
                 {
                     options: <AsyncDataLoaderOptions<Address, SimpleOrdering>>
                     {
+                        //data callback used for getting data asynchronously
                         dataCallback: this._getData.bind(this)
                     }
                 },
@@ -66,7 +67,9 @@ export class BasicComponent
                 {
                     options: <BasicPagingOptions>
                     {
+                        //available values for items per page buttons
                         itemsPerPageValues: [15, 30, 60],
+                        //initial value of items per page, should be one of above
                         initialItemsPerPage: 15
                     }
                 }
