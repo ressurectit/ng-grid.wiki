@@ -1,45 +1,28 @@
-## Basic simple usage
+## Working with grid from code
 
-Basic simple usage of *Grid* with data loaded asynchronously from *REST* service and simple columns.
+Usage of *Grid* from code. From code you should use only interfaces to interact with grid and plugins.
 
-- `GridOptions` initialized with
-    - default `AsyncDataLoaderComponent` with `dataCallback` for loading data asynchronously from rest
-        - callback gets page and items per page which should be obtained
-        - callback gets column that will be used for ordering or null if default ordering is set
-    - default `BasicPagingComponent` initialized with intial items per page and available items per page, which will be offered to user
-- html `<ng-grid>` created with 5 columns
-    - columns are displaying properties of each row objects
-        - name of property that is displayed is provided by `name` attribute
-        - `id` attribute is used for identification of column, its good to set it to unique string, not used in this sample, but can be used for column selection
-        - `title` attribute contains text that is displayed in header of each column
+- `grid` property is initialized only in and after `AfterViewInit` phase
+- you can delay initilization if you require explicit initialization by using `GridOptions.autoInitialize` set to `false`
+- if you need to know if was grid initialized there is `Grid.initialized` `Observable<boolean>` which will tell you if grid was at least once initialized, it is called after each initialization
+- all sample grid calls assume that proper plugin was correctly set
+- method `Grid.execute` allows you to perform actions on grid which does not return values
+- method `Grid.executeAndReturn` allows you to perform single action which returns value
 
-**services/api/sample/sample.interface.ts**
+**components/sample.component.ts**
 ``` ts
-export interface Address
-{
-    country?: string;
-    city?: string;
-    zip?: string;
-    street?: string;
-    houseNumber?: string;
-}
-```
-
-**components/basic.component.ts**
-``` ts
-import {Component} from '@angular/core';
-import {GridOptions, AsyncDataLoaderOptions, SimpleOrdering, BasicPagingOptions, DataResponse} from "@ng/grid";
-
-import {DataService, Address} from '../services/api/sample';
+import {Component, ViewChild} from '@angular/core';
+import {Grid, GridOptions, BasicPagingOptions} from "@ng/grid";
+import {refreshData, setSyncData, refreshDataToDefaults, setPage, refreshData, getPage, reinitializeOptions, resetSelection, isSelectedAny, getSelectedData} from "@ng/grid/extensions";
 
 /**
- * Basic grid sample with data loaded using async data loader from REST service, basic paging configuration, displaying simple values of columns
+ * Grid sample component
  */
 @Component(
 {
     ...
 })
-export class BasicComponent
+export class SampleComponent
 {
     //######################### public properties - template bindings #########################
 
@@ -48,81 +31,79 @@ export class BasicComponent
      */
     public gridOptions: GridOptions;
 
+    //######################### public properties - children #########################
+
+    /**
+     * Component used for rendering grid
+     */
+    @ViewChild('grid')
+    public grid: Grid;
+
     //######################### constructor #########################
     constructor(private _dataSvc: DataService)
     {
         this.gridOptions =
         {
+            //you can turn of autoinitialization of grid, but then you have to initialize it manualy
+            autoInitialize: true
+            ...
+        };
+    }
+
+    //######################### public methods - template bindings #########################
+
+    /**
+     * Method with samples of calling grid
+     */
+    public gridCodeSample()
+    {
+        //sets new sync data to grid and refresh grid
+        this.grid.execute(setSyncData([...]),
+                          refreshData(true));
+
+        //sets page to grid and loads data
+        let page = this.grid.execute(setPage(3));
+
+        //gets current page of grid
+        this.grid.executeAndReturn(getPage());
+
+        //sets default page and items per page and refresh data
+        this.grid.execute(refreshDataToDefaults(true));
+
+        //refresh data
+        this.grid.execute(refreshData(true));
+
+        //reinitialize options to new options values, sets new items per page available values
+        this.grid.execute(reinitializeOptions(
+        {
             plugins:
             {
-                dataLoader:
-                {
-                    options: <AsyncDataLoaderOptions<Address, SimpleOrdering>>
-                    {
-                        //data callback used for getting data asynchronously
-                        dataCallback: this._getData.bind(this)
-                    }
-                },
                 paging:
                 {
                     options: <BasicPagingOptions>
                     {
                         //available values for items per page buttons
-                        itemsPerPageValues: [15, 30, 60],
-                        //initial value of items per page, should be one of above
-                        initialItemsPerPage: 15
+                        itemsPerPageValues: [15, 30, 60, 120]
                     }
                 }
             }
-        };
-    }
+        }));
 
-    //######################### private methods #########################
+        //gets indication whether there is anything selected in grid
+        let anythingSelected = this.grid.executeAndReturn(isSelectedAny());
 
-    /**
-     * Callback used for obtaining data
-     * @param  {number} page Index of requested page
-     * @param  {number} itemsPerPage Number of items per page
-     * @param  {TOrdering} ordering Order by column name
-     */
-    private async _getData(page: number, itemsPerPage: number, ordering: SimpleOrdering): Promise<DataResponse<Address>>
-    {
-        let reqOrdering: Orderable = null;
+        //resets selection of rows to none
+        this.grid.execute(resetSelection());
 
-        if(ordering)
-        {
-            reqOrdering = 
-            {
-                direction: ordering.orderByDirection,
-                sort: ordering.orderBy
-            };
-        }
-
-        let result = await this._dataSvc
-            .getAll({
-                        page: page - 1,
-                        size: itemsPerPage
-                    },
-                    reqOrdering)
-            .toPromise();
-
-        return {
-            data: result.content,
-            totalCount: result.totalElements
-        };
+        //gets selected rows (data that represents rows)
+        let selectedData = this.grid.executeAndReturn(getSelectedData());
     }
 }
 ```
 
-**components/basic.component.html**
+**components/sample.component.html**
 ``` html
-<ng-grid [gridOptions]="gridOptions">
-    <basic-table-metadata>
-        <basic-table-column id="country" name="country" title="Country"></basic-table-column>
-        <basic-table-column id="city" name="city" title="City"></basic-table-column>
-        <basic-table-column id="zip" name="zip" title="ZIP"></basic-table-column>
-        <basic-table-column id="street" name="street" title="Street"></basic-table-column>
-        <basic-table-column id="houseNumber" name="houseNumber" title="House number"></basic-table-column>
-    </basic-table-metadata>
+<ng-grid #grid [gridOptions]="gridOptions">
+    ...
 </ng-grid>
 ```

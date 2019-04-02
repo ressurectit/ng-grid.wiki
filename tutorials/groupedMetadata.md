@@ -1,17 +1,14 @@
-## Basic simple usage
+## Grouped metadata
 
-Basic simple usage of *Grid* with data loaded asynchronously from *REST* service and simple columns.
+Usage of *Grid* with `<grouped-table-metadata>` which represents `GroupedTableMetadataGathererComponent`. Allows to define and gather metadata for grouped header columns in table. Rest of metadata for columns is same as [All basic metadata](./basicMetadata). For now only one level of grouped header is supported.
 
-- `GridOptions` initialized with
-    - default `AsyncDataLoaderComponent` with `dataCallback` for loading data asynchronously from rest
-        - callback gets page and items per page which should be obtained
-        - callback gets column that will be used for ordering or null if default ordering is set
-    - default `BasicPagingComponent` initialized with intial items per page and available items per page, which will be offered to user
-- html `<ng-grid>` created with 5 columns
-    - columns are displaying properties of each row objects
-        - name of property that is displayed is provided by `name` attribute
-        - `id` attribute is used for identification of column, its good to set it to unique string, not used in this sample, but can be used for column selection
-        - `title` attribute contains text that is displayed in header of each column
+- every column must be part of some group
+- group columns metadata in groups are paired by `id` with columns metadata
+- to display grouped header you must use custom header content renderer `GroupedTableHeaderContentRendererComponent`
+
+<!-- **IMPORTANT**
+
+To be able use grouped metadata you have to import `` -->
 
 **services/api/sample/sample.interface.ts**
 ``` ts
@@ -25,21 +22,21 @@ export interface Address
 }
 ```
 
-**components/basic.component.ts**
+**components/sample.component.ts**
 ``` ts
 import {Component} from '@angular/core';
-import {GridOptions, AsyncDataLoaderOptions, SimpleOrdering, BasicPagingOptions, DataResponse} from "@ng/grid";
+import {GridOptions, TableContentRendererOptions, GroupedTableHeaderContentRendererComponent} from "@ng/grid";
 
 import {DataService, Address} from '../services/api/sample';
 
 /**
- * Basic grid sample with data loaded using async data loader from REST service, basic paging configuration, displaying simple values of columns
+ * Grouped grid sample
  */
 @Component(
 {
     ...
 })
-export class BasicComponent
+export class SampleComponent
 {
     //######################### public properties - template bindings #########################
 
@@ -55,74 +52,59 @@ export class BasicComponent
         {
             plugins:
             {
-                dataLoader:
+                ...
+                contentRenderer:
                 {
-                    options: <AsyncDataLoaderOptions<Address, SimpleOrdering>>
+                    options: <TableContentRendererOptions>
                     {
-                        //data callback used for getting data asynchronously
-                        dataCallback: this._getData.bind(this)
+                        plugins:
+                        {
+                            headerRenderer:
+                            {
+                                type: GroupedTableHeaderContentRendererComponent
+                            }
+                        }
                     }
                 },
-                paging:
-                {
-                    options: <BasicPagingOptions>
-                    {
-                        //available values for items per page buttons
-                        itemsPerPageValues: [15, 30, 60],
-                        //initial value of items per page, should be one of above
-                        initialItemsPerPage: 15
-                    }
-                }
+                ...
             }
-        };
-    }
-
-    //######################### private methods #########################
-
-    /**
-     * Callback used for obtaining data
-     * @param  {number} page Index of requested page
-     * @param  {number} itemsPerPage Number of items per page
-     * @param  {TOrdering} ordering Order by column name
-     */
-    private async _getData(page: number, itemsPerPage: number, ordering: SimpleOrdering): Promise<DataResponse<Address>>
-    {
-        let reqOrdering: Orderable = null;
-
-        if(ordering)
-        {
-            reqOrdering = 
-            {
-                direction: ordering.orderByDirection,
-                sort: ordering.orderBy
-            };
-        }
-
-        let result = await this._dataSvc
-            .getAll({
-                        page: page - 1,
-                        size: itemsPerPage
-                    },
-                    reqOrdering)
-            .toPromise();
-
-        return {
-            data: result.content,
-            totalCount: result.totalElements
         };
     }
 }
 ```
 
-**components/basic.component.html**
+
+**components/sample.component.html**
 ``` html
 <ng-grid [gridOptions]="gridOptions">
-    <basic-table-metadata>
+    <grouped-table-metadata>
+        <!-- group with custom template and 2 columns in it-->
+        <table-group title="Country and city">
+            <ng-template let-group>
+                <div class="text-left">{{group?.title}}</div>
+            </ng-template>
+
+            <table-group-column id="country"></table-group-column>
+            <table-group-column id="city"></table-group-column>
+        </table-group>
+
+        <!-- group with only one column and with title that is not visible -->
+        <table-group title="Zip code" [titleVisible]="false">
+            <table-group-column id="zip"></table-group-column>
+        </table-group>
+
+        <!-- group with custom css class applied to group and 2 columns in it -->
+        <table-group title="Address street:" cssClass="text-right">
+            <table-group-column id="street"></table-group-column>
+            <table-group-column id="houseNumber"></table-group-column>
+        </table-group>
+
+        <!-- columns metadata definition as standard -->
         <basic-table-column id="country" name="country" title="Country"></basic-table-column>
         <basic-table-column id="city" name="city" title="City"></basic-table-column>
         <basic-table-column id="zip" name="zip" title="ZIP"></basic-table-column>
         <basic-table-column id="street" name="street" title="Street"></basic-table-column>
         <basic-table-column id="houseNumber" name="houseNumber" title="House number"></basic-table-column>
-    </basic-table-metadata>
+    </grouped-table-metadata>
 </ng-grid>
 ```

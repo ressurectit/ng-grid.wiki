@@ -25,7 +25,7 @@ export interface Address
 }
 ```
 
-**components/basic.component.ts**
+**components/sample.component.ts**
 ``` ts
 import {Component} from '@angular/core';
 import {GridOptions, AsyncDataLoaderOptions, SimpleOrdering, BasicPagingOptions, DataResponse} from "@ng/grid";
@@ -39,7 +39,7 @@ import {DataService, Address} from '../services/api/sample';
 {
     ...
 })
-export class BasicComponent
+export class SampleComponent
 {
     //######################### public properties - template bindings #########################
 
@@ -114,7 +114,7 @@ export class BasicComponent
 }
 ```
 
-**components/basic.component.html**
+**components/sample.component.html**
 ``` html
 <ng-grid [gridOptions]="gridOptions">
     <basic-table-metadata>

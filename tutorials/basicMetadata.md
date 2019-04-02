@@ -34,7 +34,7 @@ export interface Address
 }
 ```
 
-**components/basic.component.html**
+**components/sample.component.html**
 ``` html
 <ng-grid [gridOptions]="gridOptions">
     <basic-table-metadata>
