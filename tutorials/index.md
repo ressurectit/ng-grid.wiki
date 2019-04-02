@@ -14,7 +14,7 @@ Samples how to do various stuff with grid.
 - [Highlighting rows](./rowHighlighting)
 - [Various pagings](./variousPagings)
 - [Row click](./rowClick)
-- [Filter form](./rowClick)
+- [Filter form](./filterForm)
 - [Custom metadata gatherer](./customMetadataGatherer)
 - [Custom grid actions](./customGridActions)
 - [Custom grid plugin](./customGridPlugin)
