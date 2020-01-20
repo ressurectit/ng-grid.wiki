@@ -4,5 +4,5 @@ Angular Grid. Fully modular grid component, which allows changing parts of grid 
 
 Grid is used for displaying *lists*, that means it does not have to be table layout, but completely custom layout.
 
-- [Tutorials](tutorials/index)
+- [Tutorials](tutorials)
 - [Basic concept](concept)
